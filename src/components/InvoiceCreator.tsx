@@ -94,6 +94,7 @@ export function InvoiceCreator() {
   const generatePdf = () => {
     const doc = new jsPDF({ unit: "pt", format: "a4" });
     const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
     var tabley = 185
 
     doc.setFont("times", "bold");
@@ -220,8 +221,12 @@ export function InvoiceCreator() {
       return
 
     }
-    const finalY = (doc as unknown as { lastAutoTable: { finalY: number } })
+    var finalY = (doc as unknown as { lastAutoTable: { finalY: number } })
       .lastAutoTable.finalY;
+    if (finalY + 74 >= pageHeight) {
+      doc.addPage();
+      finalY = 0;
+    }
     doc.setFont("times", "bold");
     doc.setFontSize(12);
     doc.text(`Total hours: ${Math.round(100 * (totals.hours + minhoursextra)) / 100}`, pageWidth - 40, finalY + 50, {
