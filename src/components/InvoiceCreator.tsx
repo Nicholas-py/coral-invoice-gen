@@ -51,7 +51,7 @@ function newRow(): Row {
 }
 
 function formatMoney(n: number) {
-  return n.toLocaleString(undefined, { style: "currency", currency: "CAD" });
+  return n.toLocaleString('en-CA', { style: "currency", currency: "CAD" });
 }
 
 
@@ -190,11 +190,14 @@ export function InvoiceCreator() {
 
       var hoursum = hours['consult'] + hours['admin'] + hours['train']
 
-      if (hours['consult'] + hours['train'] < week.minimumhours) {
-        tabledata.push(["Additional hours from minimum guarantee", week.minimumhours - (hours['consult'] + hours['train'])])
-        minhoursextra += week.minimumhours - (hours['consult'] + hours['train'])
-        hoursum += week.minimumhours - (hours['consult'] + hours['train'])
+      if (round2(hours['consult'] + hours['train']) < week.minimumhours) {
+        var extrahours = round2(week.minimumhours - (hours['consult'] + hours['train']))
+        tabledata.push(["Additional hours from minimum guarantee", extrahours]);
+        minhoursextra += extrahours;
+        hoursum += extrahours;
       }
+      hoursum = round2(hoursum);
+      minhoursextra = round2(minhoursextra);
 
       autoTable(doc, {
         startY: tabley + 15,
@@ -223,10 +226,12 @@ export function InvoiceCreator() {
     }
     var finalY = (doc as unknown as { lastAutoTable: { finalY: number } })
       .lastAutoTable.finalY;
-    if (finalY + 74 >= pageHeight) {
+
+    if (finalY + 74 >= pageHeight) { //Fix page overflow bug
       doc.addPage();
       finalY = 0;
     }
+
     doc.setFont("times", "bold");
     doc.setFontSize(12);
     doc.text(`Total hours: ${Math.round(100 * (totals.hours + minhoursextra)) / 100}`, pageWidth - 40, finalY + 50, {
